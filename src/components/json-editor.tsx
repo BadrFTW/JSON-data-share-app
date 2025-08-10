@@ -1,4 +1,5 @@
-import React from 'react'
+"use client"
+import React, {useState} from 'react'
 import {
     Card,
     CardAction,
@@ -11,6 +12,9 @@ import {
 import DataTable from "@/components/data-table";
 import {DataDialog} from "@/components/data-dialog";
 const JsonEditor = () => {
+
+    const [dataUpdated, setDataUpdated] = useState<number>(0)
+
     return (
         <Card className="mt-5" >
             <CardHeader>
@@ -19,12 +23,12 @@ const JsonEditor = () => {
             </CardHeader>
 
             <CardContent>
-                <DataTable />
+                <DataTable dataUpdated={dataUpdated} />
             </CardContent>
 
 
             <CardFooter >
-                <DataDialog />
+                <DataDialog setDataUpdated={setDataUpdated}  />
             </CardFooter>
 
         </Card>

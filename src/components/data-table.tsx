@@ -1,4 +1,5 @@
-import React from 'react'
+"use client"
+import React, {useEffect, useState} from 'react'
 import {
     Table,
     TableBody,
@@ -8,29 +9,55 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import {format} from "date-fns"
-const DataTable = () => {
+import Link from "next/link";
+import {ShareIcon} from "lucide-react";
+interface dataType {
+    id: string
+    name: string
+    createdAt: Date
+}
+const DataTable = ({dataUpdated}: {dataUpdated:number}) => {
+    const [data, setData] = useState<dataType[]>([])
+    const [loading, setLoading] = useState(false)
 
-    const data = [
-        {
-            id: 1,
-            name: "Test",
-            createdAt: new Date(),
-        },
-        {
-            id: 2,
-            name: "Test 2",
-            createdAt: new Date(),
 
-        },
-        {
-            id: 3,
-            name: "Test 3",
-            createdAt: new Date(),
+    const getData = async () => {
+        try {
+
+        setLoading(true)
+        const response = await fetch("/api/json");
+        if (response) {
+            const data = await response.json()
+            setData(data)
+        }else {
+
+            throw new Error("Could not fetch data")
         }
-    ]
-    return (
-        <Table className="table table-striped">
 
+        } catch (e) {
+
+            console.error(e)
+
+
+        }finally {
+            setLoading(false)
+        }
+
+
+    }
+
+    useEffect( ()=>{
+         getData()
+    },[dataUpdated])
+
+    if(loading){
+        return <p>waiting for data</p>
+    }
+    return (
+    <>
+
+            {data.length ?
+                <Table className="table table-striped">
             <TableHeader>
                 <TableRow>
                     <TableHead >Name</TableHead>
@@ -40,16 +67,22 @@ const DataTable = () => {
             </TableHeader>
 
             <TableBody>
-                {data.map((data) => (
+
+                { data.map((data) => (
                     <TableRow key={data.id}>
                         <TableCell className="font-medium">{data.name}</TableCell>
                         <TableCell>{format(new Date(data.createdAt), 'MMMM d, yyyy')}</TableCell>
+                        <TableCell><Link href={`/${data.id}`}><ShareIcon className={"h-4 w-4"} /></Link></TableCell>
                     </TableRow>
 
                 ))}
-            </TableBody>
 
-        </Table>
+            </TableBody>
+                </Table>
+
+                : <div className="text-center my-5" >Not DATA for the moment</div>}
+    </>
+
     )
 }
 export default DataTable
